@@ -115,20 +115,21 @@ jobs:
           echo "=== mkarchiso exit code: ${PIPESTATUS[0]} ==="
           echo "=== Last 50 lines of log ==="
           tail -50 /tmp/mkarchiso.log
+          echo "=== Contents of $OUT_DIR after build ==="
+          ls -la "$OUT_DIR/"
 
       - name: Verify ISO
         run: |
-          echo "=== Finding ISO files ==="
+          echo "=== Finding ISO files in $OUT_DIR ==="
+          ls -la "$OUT_DIR/" 2>/dev/null || echo "OUT_DIR not accessible"
           find "$OUT_DIR" -type f -name "*.iso" 2>/dev/null
           ISO_FILE=$(find "$OUT_DIR" -type f -name "*.iso" 2>/dev/null | head -1)
           if [ -z "$ISO_FILE" ]; then
             echo "ERROR: No ISO found in $OUT_DIR"
-            ls -la "$OUT_DIR/" 2>/dev/null || echo "no $OUT_DIR"
             exit 1
           fi
           echo "Found ISO: $ISO_FILE"
           ls -la "$ISO_FILE"
-          # Copy to known location for artifact upload
           cp "$ISO_FILE" "$OUT_DIR/archmallow-kde.iso"
           sha256sum "$OUT_DIR/archmallow-kde.iso" | tee "$OUT_DIR/sha256sums.txt"
 
