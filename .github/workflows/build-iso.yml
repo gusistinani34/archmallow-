@@ -72,8 +72,9 @@ jobs:
 
       - name: Generate wallpapers
         run: |
-          cd "$BUILD_DIR"
-          sudo -u builder ./scripts/gen-wallpapers.sh
+          echo "=== SKIPPING wallpaper generation (debug) ==="
+          # cd "$BUILD_DIR"
+          # sudo -u builder ./scripts/gen-wallpapers.sh
 
       - name: Debug package list
         run: |
