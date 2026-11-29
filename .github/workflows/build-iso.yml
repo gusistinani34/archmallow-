@@ -65,11 +65,6 @@ jobs:
           cd "$BUILD_DIR"
           chmod +x scripts/*.sh
 
-      - name: Copy logo to package source
-        run: |
-          cp "$BUILD_DIR/assets/archmallowlogo.png" "$BUILD_DIR/packages/archmallow-branding/"
-          chown builder:builder "$BUILD_DIR/packages/archmallow-branding/archmallowlogo.png"
-
       - name: Generate profile (make-profile.sh)
         run: |
           cd "$BUILD_DIR"
@@ -79,24 +74,6 @@ jobs:
         run: |
           cd "$BUILD_DIR"
           sudo -u builder ./scripts/gen-wallpapers.sh
-
-      - name: Build branding package
-        run: |
-          cd "$BUILD_DIR/packages/archmallow-branding"
-          sudo -u builder makepkg -sf --noconfirm --skippgpcheck
-
-      - name: Add branding package to local repo
-        run: |
-          cd "$BUILD_DIR"
-          mkdir -p local-repo
-          cp packages/archmallow-branding/*.pkg.tar.zst local-repo/
-          repo-add local-repo/archmallow.db.tar.gz local-repo/*.pkg.tar.zst
-
-      - name: Add local repo to pacman.conf
-        run: |
-          cd "$BUILD_DIR/build/kde-profile"
-          echo -e "\n[archmallow]\nSigLevel = Optional TrustAll\nServer = file://$BUILD_DIR/local-repo" >> /etc/pacman.conf
-          pacman -Sy
 
       - name: Build ISO with mkarchiso
         run: |
