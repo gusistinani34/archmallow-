@@ -13,3 +13,17 @@ noto-fonts-emoji
 ttf-dejavu
 ttf-liberation
 firefox
+
+# Batch 2: KDE Applications
+kate
+okular
+gwenview
+spectacle
+ark
+kcalc
+partitionmanager
+kdeconnect
+bluedevil
+discover
+flatpak-kcm
+print-manager
