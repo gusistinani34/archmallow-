@@ -84,7 +84,6 @@ efivar
 sbsigntools
 sbctl
 grub
-grub-btrfs
 os-prober
 systemd-boot-pacman-hook
 mkinitcpio

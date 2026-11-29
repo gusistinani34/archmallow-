@@ -1,4 +1,4 @@
-# Archmallow KDE packages - MINIMAL guaranteed packages
+# Archmallow KDE packages - MINIMAL guaranteed packages (official repos only)
 plasma-meta
 plasma-desktop
 plasma-workspace
@@ -59,7 +59,6 @@ kunitconversion
 kwallet
 kwidgetsaddons
 kwindowsystem
-kxmlgui
 kactivitymanagerd
 kde-cli-tools
 kde-gtk-config
@@ -73,7 +72,6 @@ ksshaskpass
 ksysguard
 kwallet-pam
 kwalletmanager
-kwayland-integration
 kwrited
 libkscreen
 libksysguard
@@ -98,15 +96,11 @@ ark
 kcalc
 partitionmanager
 kdeconnect
-kwalletmanager
 bluedevil
 discover
 flatpak-kcm
 firewall-config
 kcm-firewall
-kcm-nvidia
-kcm-systemd
-kcm-autostart
 breeze
 breeze-gtk
 breeze-icons
@@ -118,8 +112,6 @@ gtk3
 gtk4
 libadwaita
 xdg-desktop-portal
-xdg-desktop-portal-gtk
-xdg-desktop-portal-kde
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
@@ -146,18 +138,6 @@ krita
 blender
 kdenlive
 obs-studio
-discord
-steam
-lutris
-gamemode
-lib32-gamemode
-mangohud
-lib32-mangohud
-goverlay
-gamescope
-wine-staging
-winetricks
-protonup-qt
 code
 neovim
 python
@@ -169,9 +149,6 @@ cmake
 gdb
 git
 github-cli
-waybar
-sway
-hyprland
 wayland
 wayland-protocols
 wayland-utils
