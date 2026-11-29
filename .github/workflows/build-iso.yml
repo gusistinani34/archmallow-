@@ -81,15 +81,23 @@ jobs:
           echo "=== packages.x86_64 ==="
           cat packages.x86_64
           echo "=== Count: $(wc -l < packages.x86_64) ==="
-          echo "=== Testing pacman sync ==="
-          sudo pacman -Sy
-          echo "=== Testing package resolution ==="
+          echo "=== Full pacman sync ==="
+          sudo pacman -Syu --noconfirm
+          echo "=== Testing each package ==="
+          MISSING=0
           while read pkg; do
             [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
             if ! pacman -Si "$pkg" &>/dev/null; then
               echo "MISSING: $pkg"
+              MISSING=1
             fi
           done < packages.x86_64
+          if [ $MISSING -eq 1 ]; then
+            echo "ERROR: Missing packages found above"
+            exit 1
+          fi
+          echo "=== Testing install in chroot ==="
+          sudo pacman -S --noconfirm --needed --print-format "%n" $(cat packages.x86_64 | grep -v '^#' | grep -v '^$') 2>&1 | head -20
 
       - name: Build ISO with mkarchiso
         run: |
