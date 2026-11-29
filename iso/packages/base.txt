@@ -19,7 +19,7 @@ pacman
 pacman-mirrorlist
 reflector
 
-# Batch 4: Base system packages (moved from kde.txt)
+# Batch 4: Base system packages (moved from kde.txt) - FLATPAK REMOVED
 btrfs-progs
 snapper
 grub-btrfs
@@ -72,7 +72,7 @@ util-linux
 procps-ng
 psmisc
 pciutils
-usbutils
+usbutls
 lsb-release
 dmidecode
 hwids
@@ -97,7 +97,6 @@ pacman-mirrorlist
 archlinux-keyring
 pkgfile
 reflector
-flatpak
 podman
 docker
 docker-compose
