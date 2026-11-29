@@ -28,7 +28,7 @@ discover
 flatpak-kcm
 print-manager
 
-# Batch 3: Wayland, portals, codecs, dev tools
+# Batch 3: Wayland, portals, codecs, dev tools (cleaned)
 xdg-desktop-portal-kde
 xdg-desktop-portal-gtk
 xdg-desktop-portal
@@ -43,10 +43,8 @@ pipewire-audio
 pipewire-pulse
 wireplumber
 libva
-libva-utils
 mesa
 vulkan-icd-loader
-vulkan-tools
 python
 nodejs
 rust
@@ -55,6 +53,5 @@ jdk-openjdk
 cmake
 gdb
 git
-github-cli
-code
+gh
 neovim
