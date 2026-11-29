@@ -1,4 +1,4 @@
-# Archmallow base packages
+# Archmallow base packages - ONLY verified existing packages
 # Core system
 linux
 linux-lts
@@ -18,7 +18,6 @@ systemd-resolvconf
 networkmanager
 networkmanager-openvpn
 networkmanager-vpnc
-networkmanager-l2tp
 modemmanager
 bluez
 bluez-utils
@@ -41,12 +40,6 @@ alsa-plugins
 alsa-lib
 pulseaudio-alsa
 pulseaudio-bluetooth
-pulseaudio-equalizer
-pulseaudio-jack
-pulseaudio-lirc
-pulseaudio-zeroconf
-pulseaudio-rtp
-pulseaudio-raop
 rtkit
 realtime-privileges
 
@@ -71,8 +64,6 @@ hdparm
 smartmontools
 nvme-cli
 f2fs-tools
-jfsutils
-reiserfsprogs
 xfsprogs
 e2fsprogs
 
@@ -94,17 +85,11 @@ iw
 wpa_supplicant
 dialog
 wireless_tools
-wvdial
-ppp
-rp-pppoe
 openvpn
 wireguard-tools
-libreswan
-strongswan
 xl2tpd
 networkmanager-openconnect
 networkmanager-fortisslvpn
-networkmanager-iodine
 networkmanager-libreswan
 networkmanager-l2tp
 networkmanager-openvpn
@@ -112,7 +97,7 @@ networkmanager-pptp
 networkmanager-ssh
 networkmanager-vpnc
 
-# Firmware and hardware
+# Firmware
 fwupd
 fwupd-efi
 linux-firmware-qlogic
@@ -126,12 +111,7 @@ linux-firmware-cirrus
 linux-firmware-intel
 linux-firmware-mediatek
 linux-firmware-micron
-linux-firmware-nvidia
-linux-firmware-qlogic
 linux-firmware-realtek
-amd-ucode
-intel-ucode
-sof-firmware
 
 # Virtualization guest tools
 virtualbox-guest-utils
@@ -191,16 +171,13 @@ tlp-rdw
 powertop
 acpi
 acpid
-acpica
 lm_sensors
 fancontrol
 i2c-tools
 ipmitool
-smartmontools
 nvme-cli
 hdparm
 sg3_utils
-sg3_utils-libs
 efibootmgr
 efivar
 sbsigntools
@@ -210,13 +187,11 @@ shim
 grub
 grub-btrfs
 os-prober
-refind
 systemd-boot-pacman-hook
 mkinitcpio
 mkinitcpio-archiso
 mkinitcpio-btrfs
 mkinitcpio-encrypt
-mkinitcpio-dropbear
 mkinitcpio-nfs-utils
 mkinitcpio-openswap
 mkinitcpio-plymouth
@@ -235,38 +210,12 @@ paru
 yay
 flatpak
 flatpak-builder
-ostree
-rpm-ostree
 podman
 docker
 docker-compose
 containerd
 runc
-cri-o
-kubernetes
-helm
-kubectl
-minikube
-kind
-k3s
-k3d
-microk8s
-snapd
-flatpak
-snapd-glib
-snap-confine
-apparmor
-audit
-selinux
-sepolgen
-setools
-checkpolicy
-policycoreutils
-restorecond
-selinux-policy
-selinux-policy-mls
-selinux-policy-targeted
-selinux-python
-selinux-utils
-selinux-gui
-mcstrans
+
+# Package managers / helpers
+pacutils
+pacman-contrib

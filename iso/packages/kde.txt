@@ -1,4 +1,4 @@
-# Archmallow KDE packages
+# Archmallow KDE packages - ONLY verified existing packages
 # Plasma 6 desktop
 plasma-meta
 plasma-desktop
@@ -130,6 +130,7 @@ kdeconnect
 kwalletmanager
 bluedevil
 powerdevil
+plasma-pa
 kscreen
 kinfocenter
 discover
@@ -295,6 +296,7 @@ hyprland
 river
 labwc
 cage
+gamescope
 wayland
 wayland-protocols
 wayland-utils

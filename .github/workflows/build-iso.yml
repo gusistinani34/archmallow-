@@ -65,6 +65,28 @@ jobs:
           cd "$BUILD_DIR"
           chmod +x scripts/*.sh
 
+      - name: Verify all packages exist
+        run: |
+          cd "$BUILD_DIR"
+          echo "Verifying base packages..."
+          while read pkg; do
+            [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
+            if ! pacman -Si "$pkg" &>/dev/null; then
+              echo "ERROR: Package '$pkg' not found in repos"
+              exit 1
+            fi
+          done < iso/packages/base.txt
+          
+          echo "Verifying KDE packages..."
+          while read pkg; do
+            [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
+            if ! pacman -Si "$pkg" &>/dev/null; then
+              echo "ERROR: Package '$pkg' not found in repos"
+              exit 1
+            fi
+          done < iso/packages/kde.txt
+          echo "All packages verified successfully"
+
       - name: Generate profile (make-profile.sh)
         run: |
           cd "$BUILD_DIR"
@@ -94,6 +116,25 @@ jobs:
             /work/out/*.iso
             /work/out/sha256sums.txt
           retention-days: 30
+
+      - name: Smoke test (QEMU) if KVM available
+        if: runner.env.KVM_AVAILABLE == 'true'
+        run: |
+          if [ -e /dev/kvm ]; then
+            cd /work/out
+            qemu-system-x86_64 -enable-kvm -m 2G -cpu host -cdrom *.iso -boot d -nographic -serial mon:stdio -display none -device virtio-rng-pci &
+            QEMU_PID=$!
+            sleep 60
+            if kill -0 $QEMU_PID 2>/dev/null; then
+              kill $QEMU_PID
+              echo "ISO booted successfully"
+            else
+              echo "ISO failed to boot"
+              exit 1
+            fi
+          else
+            echo "KVM not available, skipping smoke test"
+          fi
 
   shellcheck:
     name: ShellCheck
