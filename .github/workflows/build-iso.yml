@@ -116,8 +116,17 @@ jobs:
 
       - name: Verify ISO
         run: |
-          ls -la /work/out/
-          sha256sum /work/out/*.iso > /work/out/sha256sums.txt
+          echo "=== Finding ISO files ==="
+          find /work/out -type f -name "*.iso" 2>/dev/null
+          ISO_FILE=$(find /work/out -type f -name "*.iso" 2>/dev/null | head -1)
+          if [ -z "$ISO_FILE" ]; then
+            echo "ERROR: No ISO found in /work/out"
+            ls -la /work/out/
+            exit 1
+          fi
+          echo "Found ISO: $ISO_FILE"
+          ls -la "$ISO_FILE"
+          sha256sum "$ISO_FILE" > /work/out/sha256sums.txt
           cat /work/out/sha256sums.txt
 
       - name: Upload ISO artifact
