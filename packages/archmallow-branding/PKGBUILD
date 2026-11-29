@@ -16,8 +16,8 @@ sha256sums=()
 prepare() {
     cd "$srcdir"
     
-    # Logo is copied by workflow to $srcdir/../assets/archmallowlogo.png
-    LOGO_PATH="$srcdir/../assets/archmallowlogo.png"
+    # Logo is copied by workflow to $srcdir/archmallowlogo.png
+    LOGO_PATH="$srcdir/archmallowlogo.png"
     if [ -f "$LOGO_PATH" ]; then
         mkdir -p wallpapers/contents/images
         LOGO="$LOGO_PATH" OUTPUT_DIR="$(pwd)/wallpapers/contents/images" bash ./gen-wallpapers.sh 2>/dev/null || true

@@ -65,6 +65,11 @@ jobs:
           cd "$BUILD_DIR"
           chmod +x scripts/*.sh
 
+      - name: Copy logo to package source
+        run: |
+          cp "$BUILD_DIR/assets/archmallowlogo.png" "$BUILD_DIR/packages/archmallow-branding/"
+          chown builder:builder "$BUILD_DIR/packages/archmallow-branding/archmallowlogo.png"
+
       - name: Generate profile (make-profile.sh)
         run: |
           cd "$BUILD_DIR"
