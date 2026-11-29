@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LOGO="/src/assets/archmallowlogo.png"
-OUTPUT_DIR="$(pwd)/wallpapers/contents/images"
+LOGO="${LOGO:-/src/assets/archmallowlogo.png}"
+OUTPUT_DIR="${OUTPUT_DIR:-$(pwd)/wallpapers/contents/images}"
 
 echo "=== Generating wallpapers from logo ==="
 echo "Logo: $LOGO"

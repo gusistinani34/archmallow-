@@ -4,8 +4,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 ASSETS_DIR="$REPO_ROOT/assets"
-LOGO="$ASSETS_DIR/archmallowlogo.png"
-OUTPUT_DIR="$REPO_ROOT/iso/overlay/kde/airootfs/usr/share/wallpapers/Archmallow/contents/images"
+LOGO="${LOGO:-$ASSETS_DIR/archmallowlogo.png}"
+OUTPUT_DIR="${OUTPUT_DIR:-$REPO_ROOT/iso/overlay/kde/airootfs/usr/share/wallpapers/Archmallow/contents/images}"
 
 echo "=== Generating wallpapers from logo ==="
 echo "Logo: $LOGO"

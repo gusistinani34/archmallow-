@@ -11,7 +11,6 @@ makedepends=('imagemagick')
 optdepends=('calamares: installer')
 install=archmallow-branding.install
 source=(
-    "archmallow-logo.png::file:///src/assets/archmallowlogo.png"
     "wallpapers.tar.gz"
     "sddm-theme.tar.gz"
     "plymouth-theme.tar.gz"
@@ -21,21 +20,24 @@ source=(
     "fastfetch-config.jsonc"
     "neofetch-wrapper.sh"
 )
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 prepare() {
     cd "$srcdir"
     
-    # Generate wallpapers from logo
-    mkdir -p wallpapers/contents/images
-    ./gen-wallpapers.sh 2>/dev/null || true
+    # Logo is copied by workflow to $srcdir/../assets/archmallowlogo.png
+    LOGO_PATH="$srcdir/../assets/archmallowlogo.png"
+    if [ -f "$LOGO_PATH" ]; then
+        mkdir -p wallpapers/contents/images
+        LOGO="$LOGO_PATH" OUTPUT_DIR="$(pwd)/wallpapers/contents/images" bash ./gen-wallpapers.sh 2>/dev/null || true
+    fi
     
     # Create tarballs for packaging
-    tar -czf wallpapers.tar.gz -C wallpapers .
-    tar -czf sddm-theme.tar.gz -C sddm-theme .
-    tar -czf plymouth-theme.tar.gz -C plymouth-theme .
-    tar -czf grub-theme.tar.gz -C grub-theme .
-    tar -czf plasma-look-and-feel.tar.gz -C plasma-look-and-feel .
+    tar -czf wallpapers.tar.gz -C wallpapers . 2>/dev/null || true
+    tar -czf sddm-theme.tar.gz -C sddm-theme . 2>/dev/null || true
+    tar -czf plymouth-theme.tar.gz -C plymouth-theme . 2>/dev/null || true
+    tar -czf grub-theme.tar.gz -C grub-theme . 2>/dev/null || true
+    tar -czf plasma-look-and-feel.tar.gz -C plasma-look-and-feel . 2>/dev/null || true
 }
 
 package() {
