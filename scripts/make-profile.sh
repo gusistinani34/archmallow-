@@ -42,7 +42,11 @@ echo "=== Patching profiledef.sh ==="
 PROFILEDEF="$PROFILE_DIR/profiledef.sh"
 PATCH_SCRIPT="$REPO_ROOT/iso/overlay/kde/profiledef.patch.sh"
 if [ -f "$PATCH_SCRIPT" ]; then
+    echo "=== profiledef.sh BEFORE patch ==="
+    cat "$PROFILEDEF"
     bash "$PATCH_SCRIPT" "$PROFILEDEF"
+    echo "=== profiledef.sh AFTER patch ==="
+    cat "$PROFILEDEF"
 else
     echo "ERROR: profiledef.patch.sh not found at $PATCH_SCRIPT"
     exit 1
