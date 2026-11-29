@@ -117,11 +117,12 @@ jobs:
       - name: Verify ISO
         run: |
           echo "=== Finding ISO files ==="
-          find /work/out -type f -name "*.iso" 2>/dev/null
-          ISO_FILE=$(find /work/out -type f -name "*.iso" 2>/dev/null | head -1)
+          find /work -type f -name "*.iso" 2>/dev/null
+          ISO_FILE=$(find /work -type f -name "*.iso" 2>/dev/null | head -1)
           if [ -z "$ISO_FILE" ]; then
-            echo "ERROR: No ISO found in /work/out"
-            ls -la /work/out/
+            echo "ERROR: No ISO found anywhere in /work"
+            ls -la /work/
+            ls -la /work/out/ 2>/dev/null || echo "no /work/out"
             exit 1
           fi
           echo "Found ISO: $ISO_FILE"
