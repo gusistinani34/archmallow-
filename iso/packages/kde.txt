@@ -1,6 +1,15 @@
-# Archmallow KDE packages - TEMPORARILY EMPTY (build base ISO first)
-# plasma-meta
-# sddm
-# konsole
-# dolphin
-# firefox
+# Archmallow KDE packages - Batch 1: Core Plasma
+plasma-meta
+sddm
+konsole
+dolphin
+systemsettings
+plasma-nm
+plasma-pa
+breeze
+breeze-icons
+noto-fonts
+noto-fonts-emoji
+ttf-dejavu
+ttf-liberation
+firefox
