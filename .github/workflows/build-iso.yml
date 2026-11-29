@@ -93,6 +93,18 @@ jobs:
           done < packages.x86_64
           echo "=== Debug complete (not failing) ==="
 
+      - name: Debug profile before mkarchiso
+        run: |
+          cd "$BUILD_DIR/build/kde-profile"
+          echo "=== profiledef.sh ==="
+          cat profiledef.sh
+          echo "=== airootfs/etc/passwd ==="
+          cat airootfs/etc/passwd 2>/dev/null || echo "no passwd"
+          echo "=== airootfs/etc/group ==="
+          cat airootfs/etc/group 2>/dev/null || echo "no group"
+          echo "=== Checking for syntax errors in profiledef.sh ==="
+          bash -n profiledef.sh && echo "profiledef.sh syntax OK" || echo "profiledef.sh SYNTAX ERROR"
+
       - name: Build ISO with mkarchiso
         run: |
           cd "$BUILD_DIR/build/kde-profile"
