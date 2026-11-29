@@ -99,12 +99,8 @@ chmod 440 "$PROFILE_DIR/airootfs/etc/sudoers.d/10-archmallow-live"
 
 # 7. Set up autologin for live user (SDDM)
 echo "=== Configuring SDDM autologin ==="
-mkdir -p "$PROFILE_DIR/airootfs/etc/sddm.conf.d"
-cat > "$PROFILE_DIR/airootfs/etc/sddm.conf.d/autologin.conf" << 'EOF'
-[Autologin]
-User=archmallow
-Session=plasma
-EOF
+# The overlay already provides /etc/sddm.conf.d/archmallow.conf with correct Session=plasma
+# No need to create duplicate autologin.conf
 
 # 8. Ensure live user exists in passwd/shadow (archiso does this but we verify)
 # archiso's releng profile creates 'arch' user, we need 'archmallow'
