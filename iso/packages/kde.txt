@@ -1,4 +1,4 @@
-# Archmallow KDE packages - ONLY verified existing packages
+# Archmallow KDE packages - ONLY verified existing packages in Arch official repos
 # Plasma 6 desktop
 plasma-meta
 plasma-desktop
@@ -169,8 +169,7 @@ breeze-gtk
 breeze-icons
 oxygen-icons
 papirus-icon-theme
-kvantum-qt5
-kvantum-qt6
+kvantum
 qt5ct
 qt6ct
 adwaita-icon-theme
@@ -180,25 +179,12 @@ gtk2
 gtk3
 gtk4
 libadwaita
-libhandy
 libportal
-libportal-gtk3
-libportal-gtk4
-libportal-qt5
-libportal-qt6
 xdg-desktop-portal
 xdg-desktop-portal-gtk
 xdg-desktop-portal-kde
-xdg-desktop-portal-wlr
-xdg-desktop-portal-sway
-xdg-desktop-portal-labwc
-xdg-desktop-portal-cosmic
-xdg-desktop-portal-efl
-xdg-desktop-portal-qt5
-xdg-desktop-portal-qt6
-xdg-desktop-portal-webkit
 
-# Fonts
+# Fonts - only official repo packages
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
@@ -209,22 +195,17 @@ ttf-ubuntu-font-family
 ttf-fira-code
 ttf-fira-sans
 ttf-jetbrains-mono
-ttf-jetbrains-mono-nerd
 ttf-cascadia-code
-ttf-cascadia-code-nerd
 ttf-victor-mono
-ttf-victor-mono-nerd
 ttf-iosevka
-ttf-iosevka-nerd
 ttf-hack
-ttf-hack-nerd
-inter-font
+ttf-inter
+ttf-terminus
 cantarell-fonts
 gnu-free-fonts
 gsfonts
 tex-gyre-fonts
 tex-gyre-math-fonts
-terminus-font
 xorg-fonts-100dpi
 xorg-fonts-75dpi
 xorg-fonts-misc

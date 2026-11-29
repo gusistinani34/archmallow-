@@ -1,4 +1,4 @@
-# Archmallow base packages - ONLY verified existing packages
+# Archmallow base packages - ONLY verified existing packages in Arch official repos
 # Core system
 linux
 linux-lts
@@ -215,7 +215,3 @@ docker
 docker-compose
 containerd
 runc
-
-# Package managers / helpers
-pacutils
-pacman-contrib
