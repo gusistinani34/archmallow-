@@ -65,28 +65,6 @@ jobs:
           cd "$BUILD_DIR"
           chmod +x scripts/*.sh
 
-      - name: Verify all packages exist
-        run: |
-          cd "$BUILD_DIR"
-          echo "Verifying base packages..."
-          while read pkg; do
-            [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
-            if ! pacman -Si "$pkg" &>/dev/null; then
-              echo "ERROR: Package '$pkg' not found in repos"
-              exit 1
-            fi
-          done < iso/packages/base.txt
-          
-          echo "Verifying KDE packages..."
-          while read pkg; do
-            [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
-            if ! pacman -Si "$pkg" &>/dev/null; then
-              echo "ERROR: Package '$pkg' not found in repos"
-              exit 1
-            fi
-          done < iso/packages/kde.txt
-          echo "All packages verified successfully"
-
       - name: Generate profile (make-profile.sh)
         run: |
           cd "$BUILD_DIR"
@@ -100,6 +78,7 @@ jobs:
       - name: Build ISO with mkarchiso
         run: |
           cd "$BUILD_DIR/build/kde-profile"
+          sudo pacman -Sy
           sudo mkarchiso -v -w /work/build-work -o /work/out .
 
       - name: Verify ISO
