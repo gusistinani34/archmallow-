@@ -75,10 +75,25 @@ jobs:
           cd "$BUILD_DIR"
           sudo -u builder ./scripts/gen-wallpapers.sh
 
+      - name: Debug package list
+        run: |
+          cd "$BUILD_DIR/build/kde-profile"
+          echo "=== packages.x86_64 ==="
+          cat packages.x86_64
+          echo "=== Count: $(wc -l < packages.x86_64) ==="
+          echo "=== Testing pacman sync ==="
+          sudo pacman -Sy
+          echo "=== Testing package resolution ==="
+          while read pkg; do
+            [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
+            if ! pacman -Si "$pkg" &>/dev/null; then
+              echo "MISSING: $pkg"
+            fi
+          done < packages.x86_64
+
       - name: Build ISO with mkarchiso
         run: |
           cd "$BUILD_DIR/build/kde-profile"
-          sudo pacman -Sy
           sudo mkarchiso -v -w /work/build-work -o /work/out .
 
       - name: Verify ISO
