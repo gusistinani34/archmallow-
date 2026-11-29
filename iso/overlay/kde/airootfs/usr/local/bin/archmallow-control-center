@@ -1,0 +1,247 @@
+#!/usr/bin/env bash
+# Archmallow Control Center - System configuration tool
+# Placeholder for Qt/QML or PyQt6/PySide6 implementation
+
+set -euo pipefail
+
+VERSION="1.0.0"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+check_root() {
+    if [ "$EUID" -ne 0 ]; then
+        echo -e "${RED}This tool requires root privileges. Use sudo.${NC}"
+        exec sudo "$0" "$@"
+    fi
+}
+
+show_banner() {
+    echo -e "${CYAN}"
+    cat << 'EOF'
+   ██████╗ ██████╗ ███╗   ███╗██████╗ ██╗     ███████╗███████╗███████╗
+   ██╔══██╗██╔══██╗████╗ ████║██╔══██╗██║     ██╔════╝██╔════╝██╔════╝
+   ██████╔╝██████╔╝██╔████╔██║██████╔╝██║     █████╗  ███████╗███████╗
+   ██╔═══╝ ██╔══██╗██║╚██╔╝██║██╔══██╗██║     ██╔══╝  ╚════██║╚════██║
+   ██║     ██║  ██║██║ ╚═╝ ██║██████╔╝███████╗███████╗███████╗███████║
+   ╚═╝     ╚═╝  ╚═╝╚═╝     ╚═╝╚═════╝ ╚══════╝╚══════╝╚══════╝╚══════╝
+EOF
+    echo -e "${NC}"
+    echo -e "${BLUE}Archmallow Control Center${NC} Version $VERSION"
+    echo
+}
+
+kernel_manager() {
+    echo "Kernel Manager"
+    echo "=============="
+    echo "Installed kernels:"
+    pacman -Q linux linux-lts linux-zen linux-hardened 2>/dev/null | grep -v "not found" || echo "  (none)"
+    echo
+    echo "Available in repos:"
+    pacman -Ss '^linux(-lts|-zen|-hardened)?$' | grep -E '^(core|extra)/linux' | awk '{print "  " $1 " - " $2}'
+    echo
+    read -rp "Install kernel? (name or Enter to skip): " kernel
+    if [ -n "$kernel" ]; then
+        pacman -S --noconfirm "$kernel" "$kernel-headers"
+        mkinitcpio -P
+        grub-mkconfig -o /boot/grub/grub.cfg
+    fi
+}
+
+driver_manager() {
+    echo "Driver Manager / Fix Graphics"
+    echo "============================="
+    echo "Detecting GPU..."
+    /usr/local/bin/archmallow-setup-gpu
+    echo
+    read -rp "Press Enter to continue..."
+}
+
+gaming_tweaks() {
+    echo "Gaming Tweaks"
+    echo "============="
+    echo "Current status:"
+    
+    # Check gamemode
+    if systemctl is-enabled gamemoded &>/dev/null; then
+        echo "  [✓] gamemode enabled"
+    else
+        echo "  [✗] gamemode disabled"
+    fi
+    
+    # Check mangohud
+    if pacman -Q mangohud &>/dev/null; then
+        echo "  [✓] mangohud installed"
+    else
+        echo "  [✗] mangohud not installed"
+    fi
+    
+    # Check gamescope
+    if pacman -Q gamescope &>/dev/null; then
+        echo "  [✓] gamescope installed"
+    else
+        echo "  [✗] gamescope not installed"
+    fi
+    
+    echo
+    echo "Options:"
+    echo "  1) Enable gamemode"
+    echo "  2) Disable gamemode"
+    echo "  3) Install gaming packages"
+    echo "  4) Back"
+    read -rp "Choice: " choice
+    
+    case $choice in
+        1) systemctl enable --now gamemoded ;;
+        2) systemctl disable --now gamemoded ;;
+        3) pacman -S --noconfirm gamemode lib32-gamemode mangohud lib32-mangohud goverlay gamescope ;;
+    esac
+}
+
+repo_toggles() {
+    echo "Repository Toggles"
+    echo "=================="
+    
+    # Flatpak/Flathub
+    if flatpak remotes | grep -q flathub; then
+        echo "  [✓] Flathub enabled"
+    else
+        echo "  [✗] Flathub disabled"
+    fi
+    
+    # AUR helper
+    if command -v paru &>/dev/null; then
+        echo "  [✓] AUR (paru) available"
+    else
+        echo "  [✗] AUR helper not installed"
+    fi
+    
+    # Chaotic-AUR
+    if grep -q "chaotic-aur" /etc/pacman.conf 2>/dev/null; then
+        echo "  [✓] Chaotic-AUR enabled"
+    else
+        echo "  [✗] Chaotic-AUR disabled"
+    fi
+    
+    echo
+    echo "Options:"
+    echo "  1) Enable Flathub"
+    echo "  2) Disable Flathub"
+    echo "  3) Enable Chaotic-AUR"
+    echo "  4) Disable Chaotic-AUR"
+    echo "  5) Back"
+    read -rp "Choice: " choice
+    
+    case $choice in
+        1) flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo ;;
+        2) flatpak remote-delete flathub ;;
+        3) 
+            if ! grep -q "chaotic-aur" /etc/pacman.conf; then
+                cat >> /etc/pacman.conf << 'EOF'
+
+[chaotic-aur]
+Include = /etc/pacman.d/chaotic-mirrorlist
+EOF
+                pacman-key --recv-key 3056513887B78AEB --keyserver keyserver.ubuntu.com
+                pacman-key --lsign-key 3056513887B78AEB
+                pacman -U 'https://cdn-mirror.chaotic.cx/chaotic-aur/chaotic-keyring.pkg.tar.zst' 'https://cdn-mirror.chaotic.cx/chaotic-aur/chaotic-mirrorlist.pkg.tar.zst'
+                pacman -Sy
+            fi
+            ;;
+        4)
+            sed -i '/chaotic-aur/,+2d' /etc/pacman.conf
+            pacman -Sy
+            ;;
+    esac
+}
+
+snapshot_manager() {
+    echo "Snapshot Manager (btrfs-assistant)"
+    echo "=================================="
+    if command -v btrfs-assistant &>/dev/null; then
+        btrfs-assistant
+    else
+        echo "btrfs-assistant not installed. Install it?"
+        read -rp "Install btrfs-assistant? [Y/n] " -n 1
+        echo
+        if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+            pacman -S --noconfirm btrfs-assistant
+            btrfs-assistant
+        fi
+    fi
+}
+
+reset_theme() {
+    echo "Reset Theme to Archmallow Defaults"
+    echo "=================================="
+    echo "This will reset Plasma theme, colors, and wallpaper to Archmallow defaults."
+    read -rp "Continue? [y/N] " -n 1
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        # Reset for current user
+        local user="${SUDO_USER:-$USER}"
+        local home=$(eval echo "~$user")
+        
+        # Remove custom configs
+        rm -f "$home/.config/kdeglobals"
+        rm -f "$home/.config/plasma*rc"
+        
+        # Set defaults
+        sudo -u "$user" kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage org.kde.archmallow
+        sudo -u "$user" kwriteconfig6 --file kdeglobals --group KDE --key ColorScheme Archmallow
+        sudo -u "$user" kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc --group Containments --key WallpaperPlugin org.kde.image
+        
+        echo "Theme reset complete. Log out and back in to apply."
+    fi
+}
+
+main_menu() {
+    while true; do
+        clear
+        show_banner
+        echo "Select a module:"
+        echo
+        echo "  1) Kernel Manager"
+        echo "  2) Driver Manager / Fix Graphics"
+        echo "  3) Gaming Tweaks"
+        echo "  4) Repository Toggles (Flatpak/AUR/Chaotic-AUR)"
+        echo "  5) Snapshot Manager (btrfs-assistant)"
+        echo "  6) Reset Theme to Defaults"
+        echo "  7) Exit"
+        echo
+        read -rp "Enter choice [1-7]: " choice
+        
+        case $choice in
+            1) kernel_manager ;;
+            2) driver_manager ;;
+            3) gaming_tweaks ;;
+            4) repo_toggles ;;
+            5) snapshot_manager ;;
+            6) reset_theme ;;
+            7) exit 0 ;;
+            *) echo "Invalid choice"; sleep 1 ;;
+        esac
+        echo
+        read -rp "Press Enter to continue..."
+    done
+}
+
+main() {
+    check_root
+    main_menu
+}
+
+case "${1:-}" in
+    --help|-h)
+        echo "Archmallow Control Center"
+        echo "Usage: sudo archmallow-control-center [--help]"
+        ;;
+    *)
+        main
+        ;;
+esac

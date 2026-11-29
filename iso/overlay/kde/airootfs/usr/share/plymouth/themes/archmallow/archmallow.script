@@ -1,0 +1,64 @@
+// Archmallow Plymouth theme script
+// Black background with centered logo and progress bar
+
+var logo_image = Image("archmallow-logo.png");
+var background_color = 0x000000;
+var accent_color = 0xF4C2D7;
+var text_color = 0xFFFFFF;
+var progress_color = 0x1793D1;
+
+var window_width = Window.GetWidth();
+var window_height = Window.GetHeight();
+
+var logo_width = logo_image.GetWidth();
+var logo_height = logo_image.GetHeight();
+
+var scale_factor = Math.min(window_width / logo_width, window_height / logo_height) * 0.7;
+if (scale_factor > 1.5) {
+    scale_factor = 1.5;
+}
+
+var scaled_logo_width = logo_width * scale_factor;
+var scaled_logo_height = logo_height * scale_factor;
+
+var logo_x = (window_width - scaled_logo_width) / 2;
+var logo_y = (window_height - scaled_logo_height) / 2 - 50;
+
+var logo_sprite = Sprite();
+logo_sprite.SetImage(logo_image);
+logo_sprite.SetPosition(logo_x, logo_y, -100);
+logo_sprite.SetScale(scale_factor, scale_factor);
+
+var progress_bar_width = window_width * 0.6;
+var progress_bar_height = 6;
+var progress_bar_x = (window_width - progress_bar_width) / 2;
+var progress_bar_y = logo_y + scaled_logo_height + 60;
+
+var progress_bg = Rect(progress_bar_x, progress_bar_y, progress_bar_width, progress_bar_height);
+progress_bg.SetColor(0x1a1a1a);
+progress_bg.SetOpacity(1.0);
+
+var progress_fill = Rect(progress_bar_x, progress_bar_y, 0, progress_bar_height);
+progress_fill.SetColor(progress_color);
+progress_fill.SetOpacity(1.0);
+
+var status_text = Text();
+status_text.SetFont("JetBrains Mono", 16);
+status_text.SetColor(text_color);
+status_text.SetPosition((window_width - 300) / 2, progress_bar_y + progress_bar_height + 20);
+
+fun refresh_callback() {
+    var progress = Plymouth.GetBootProgress();
+    if (progress !== null) {
+        var fill_width = progress_bar_width * progress;
+        progress_fill.SetSize(fill_width, progress_bar_height);
+    }
+    var mode = Plymouth.GetMode();
+    if (mode == "boot") {
+        status_text.SetText("Starting Archmallow...");
+    } else if (mode == "shutdown") {
+        status_text.SetText("Shutting down...");
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);

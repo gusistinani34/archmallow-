@@ -1,0 +1,147 @@
+name: Build Archmallow KDE ISO
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  ISO_NAME: archmallow-kde
+  BUILD_DIR: /work/archmallow
+  PACMAN_CACHE_DIR: /work/pacman-cache
+
+jobs:
+  build-iso:
+    name: Build ISO (archlinux:latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Free up disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache /usr/local/lib/android 2>/dev/null || true
+          sudo apt-get clean 2>/dev/null || true
+          df -h /
+
+      - name: Install dependencies
+        run: |
+          pacman -Sy --noconfirm archiso git base-devel python imagemagick squashfs-tools erofs-utils dosfstools libisoburn
+          pacman -Sy --noconfirm archlinux-keyring
+
+      - name: Setup pacman cache
+        run: |
+          mkdir -p "$PACMAN_CACHE_DIR"
+          ln -sf "$PACMAN_CACHE_DIR" /var/cache/pacman/pkg
+
+      - name: Cache pacman packages
+        uses: actions/cache@v4
+        with:
+          path: /work/pacman-cache
+          key: pacman-${{ runner.os }}-${{ hashFiles('iso/packages/*.txt') }}
+          restore-keys: |
+            pacman-${{ runner.os }}-
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: archmallow
+
+      - name: Prepare build directory
+        run: |
+          mkdir -p "$BUILD_DIR"
+          cp -r archmallow/* "$BUILD_DIR/"
+          cd "$BUILD_DIR"
+          chmod +x scripts/*.sh
+
+      - name: Generate profile (make-profile.sh)
+        run: |
+          cd "$BUILD_DIR"
+          ./scripts/make-profile.sh
+
+      - name: Generate wallpapers
+        run: |
+          cd "$BUILD_DIR"
+          ./scripts/gen-wallpapers.sh
+
+      - name: Build branding package
+        run: |
+          cd "$BUILD_DIR/packages/archmallow-branding"
+          makepkg -sf --noconfirm --skippgpcheck
+
+      - name: Add branding package to local repo
+        run: |
+          cd "$BUILD_DIR"
+          mkdir -p local-repo
+          cp packages/archmallow-branding/*.pkg.tar.zst local-repo/
+          repo-add local-repo/archmallow.db.tar.gz local-repo/*.pkg.tar.zst
+
+      - name: Build ISO with mkarchiso
+        run: |
+          cd "$BUILD_DIR/build/kde-profile"
+          sudo mkarchiso -v -w /work/build-work -o /work/out .
+
+      - name: Verify ISO
+        run: |
+          ls -la /work/out/
+          sha256sum /work/out/*.iso > /work/out/sha256sums.txt
+          cat /work/out/sha256sums.txt
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: archmallow-kde-iso
+          path: |
+            /work/out/*.iso
+            /work/out/sha256sums.txt
+          retention-days: 30
+
+      - name: Smoke test (QEMU) if KVM available
+        if: runner.env.KVM_AVAILABLE == 'true'
+        run: |
+          if [ -e /dev/kvm ]; then
+            cd /work/out
+            qemu-system-x86_64 -enable-kvm -m 2G -cpu host -cdrom *.iso -boot d -nographic -serial mon:stdio -display none -device virtio-rng-pci &
+            QEMU_PID=$!
+            sleep 60
+            if kill -0 $QEMU_PID 2>/dev/null; then
+              kill $QEMU_PID
+              echo "ISO booted successfully"
+            else
+              echo "ISO failed to boot"
+              exit 1
+            fi
+          else
+            echo "KVM not available, skipping smoke test"
+          fi
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shellcheck
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          find . -name "*.sh" -type f | xargs shellcheck -x
+
+  namcap:
+    name: Namcap (PKGBUILD lint)
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install namcap
+        run: pacman -Sy --noconfirm namcap
+      - name: Run namcap on PKGBUILDs
+        run: |
+          find . -name "PKGBUILD" -type f | while read pkg; do
+            echo "Checking $pkg"
+            (cd "$(dirname "$pkg")" && namcap PKGBUILD)
+          done

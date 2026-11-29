@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Archmallow
+Description=Archmallow boot splash theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/archmallow
+ScriptFile=/usr/share/plymouth/themes/archmallow/archmallow.script

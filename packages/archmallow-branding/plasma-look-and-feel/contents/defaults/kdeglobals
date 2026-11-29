@@ -1,0 +1,30 @@
+[KDE]
+LookAndFeelPackage=org.kde.archmallow
+ColorScheme=Archmallow
+Font=Noto Sans,10,-1,5,50,0,0,0,0,0
+FontFixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
+SmallestFont=8
+ToolBarIconSize=22
+MenuIcons=true
+Icons=Papirus-Dark
+MixedColorScheme=false
+WidgetStyle=Breeze
+WidgetStyleArgs=
+Style=Breeze
+
+[KScreen]
+ScaleFactor=1.0
+
+[Plasma]
+Theme=Archmallow
+
+[ScreenLocker]
+LockOnWake=false
+LockOnIdle=false
+
+[WindowManager]
+ActiveWindowOpacity=100
+InactiveWindowOpacity=100
+TitlebarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+TitlebarFontActive=Noto Sans,10,-1,5,50,0,0,0,0,0
+TitlebarFontInactive=Noto Sans,10,-1,5,50,0,0,0,0,0

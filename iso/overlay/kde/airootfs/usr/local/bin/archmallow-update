@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+# Archmallow Update Script
+# Safe system update with checks and notifications
+
+set -euo pipefail
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/archmallow"
+NOTIFY_ID=9999
+
+# Colors for terminal output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+log() {
+    echo -e "${BLUE}[archmallow-update]${NC} $*"
+}
+
+warn() {
+    echo -e "${YELLOW}[archmallow-update]${NC} $*"
+}
+
+error() {
+    echo -e "${RED}[archmallow-update]${NC} $*"
+}
+
+success() {
+    echo -e "${GREEN}[archmallow-update]${NC} $*"
+}
+
+notify() {
+    local urgency="$1"
+    local title="$2"
+    local message="$3"
+    
+    if command -v notify-send &>/dev/null; then
+        notify-send -u "$urgency" -i system-software-update -r "$NOTIFY_ID" "$title" "$message"
+    fi
+}
+
+check_root() {
+    if [ "$EUID" -eq 0 ]; then
+        error "Do not run as root! Run as regular user (uses sudo internally)."
+        exit 1
+    fi
+}
+
+check_pacman_lock() {
+    if [ -f /var/lib/pacman/db.lck ]; then
+        if lsof /var/lib/pacman/db.lck &>/dev/null; then
+            error "Pacman is already running (lock file held by another process)."
+            exit 1
+        else
+            warn "Stale pacman lock file found, removing..."
+            sudo rm -f /var/lib/pacman/db.lck
+        fi
+    fi
+}
+
+check_keyring() {
+    log "Checking Arch Linux keyring..."
+    if ! pacman -Q archlinux-keyring &>/dev/null; then
+        warn "archlinux-keyring not installed, installing..."
+        sudo pacman -S --noconfirm archlinux-keyring
+    fi
+    
+    # Refresh keys if last refresh was more than 7 days ago
+    if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
+        local last_refresh=$(stat -c %Y /etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)
+        local now=$(date +%s)
+        if [ $((now - last_refresh)) -gt 604800 ]; then
+            log "Refreshing pacman keys..."
+            sudo pacman-key --refresh-keys || warn "Key refresh failed, continuing anyway"
+        fi
+    fi
+}
+
+check_arch_news() {
+    log "Checking Arch Linux news..."
+    if command -v yay &>/dev/null; then
+        yay -Pw 2>/dev/null | head -20
+    elif command -v paru &>/dev/null; then
+        paru -Pw 2>/dev/null | head -20
+    else
+        # Fetch from archlinux.org RSS
+        curl -s "https://archlinux.org/feeds/news/" | \
+            grep -oP '(?<=<title>)[^<]+' | head -10 | while read -r title; do
+                echo "  • $title"
+            done
+    fi
+}
+
+check_updates() {
+    log "Checking for updates..."
+    checkupdates 2>/dev/null | tee /tmp/archmallow-updates.txt
+    local update_count=$(wc -l < /tmp/archmallow-updates.txt)
+    
+    if [ "$update_count" -eq 0 ]; then
+        success "System is up to date!"
+        notify "low" "Archmallow Update" "System is up to date"
+        return 1
+    fi
+    
+    log "Found $update_count package updates"
+    notify "normal" "Archmallow Update" "$update_count updates available"
+    return 0
+}
+
+perform_update() {
+    log "Starting full system update (pacman -Syu)..."
+    
+    # Refresh mirrors if reflector is available
+    if command -v reflector &>/dev/null; then
+        log "Updating mirrorlist with reflector..."
+        sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
+    fi
+    
+    # Full system update
+    sudo pacman -Syu
+    
+    # Update Flatpak
+    if command -v flatpak &>/dev/null; then
+        log "Updating Flatpak applications..."
+        flatpak update -y
+    fi
+    
+    # Update AUR packages if helper available
+    if command -v paru &>/dev/null; then
+        log "Updating AUR packages..."
+        paru -Syu --aur --noconfirm
+    elif command -v yay &>/dev/null; then
+        log "Updating AUR packages..."
+        yay -Syu --aur --noconfirm
+    fi
+    
+    success "System update completed!"
+    notify "normal" "Archmallow Update" "System update completed successfully"
+}
+
+cleanup() {
+    log "Cleaning up..."
+    
+    # Clean pacman cache (keep last 3 versions)
+    sudo paccache -r -k 3
+    
+    # Clean uninstalled packages cache
+    sudo paccache -ruk0
+    
+    # Clean Flatpak
+    if command -v flatpak &>/dev/null; then
+        flatpak uninstall --unused -y
+    fi
+    
+    # Clean journal (keep last 100M)
+    sudo journalctl --vacuum-size=100M
+    
+    success "Cleanup completed"
+}
+
+main() {
+    check_root
+    check_pacman_lock
+    check_keyring
+    check_arch_news
+    
+    if check_updates; then
+        echo
+        read -rp "Proceed with full system update? [Y/n] " -n 1
+        echo
+        if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+            perform_update
+            cleanup
+        else
+            log "Update cancelled by user"
+        fi
+    fi
+}
+
+# Handle arguments
+case "${1:-}" in
+    --check|-c)
+        check_root
+        check_pacman_lock
+        check_keyring
+        check_updates
+        ;;
+    --cleanup|-C)
+        check_root
+        cleanup
+        ;;
+    --help|-h)
+        echo "Archmallow Update Script"
+        echo "Usage: archmallow-update [options]"
+        echo "Options:"
+        echo "  --check, -c     Check for updates only"
+        echo "  --cleanup, -C   Clean caches only"
+        echo "  --help, -h      Show this help"
+        ;;
+    *)
+        main
+        ;;
+esac

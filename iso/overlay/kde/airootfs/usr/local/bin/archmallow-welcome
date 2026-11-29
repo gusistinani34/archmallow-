@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Archmallow Welcome - First run setup application
+# Placeholder for Qt/QML or PyQt6/PySide6 implementation
+
+set -euo pipefail
+
+VERSION="1.0.0"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+show_banner() {
+    echo -e "${CYAN}"
+    cat << 'EOF'
+    █████╗ ██████╗ ██████╗ ███████╗███████╗██████╗ ██╗   ██╗███████╗
+   ██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔════╝██╔══██╗██║   ██║██╔════╝
+   ███████║██████╔╝██████╔╝█████╗  ███████╗██████╔╝██║   ██║███████╗
+   ██╔══██║██╔══██╗██╔══██╗██╔══╝  ╚════██║██╔══██╗██║   ██║╚════██║
+   ██║  ██║██║  ██║██║  ██║███████╗███████║██║  ██║╚██████╔╝███████║
+   ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝
+EOF
+    echo -e "${NC}"
+    echo -e "${BLUE}Welcome to Archmallow!${NC} Version $VERSION"
+    echo
+}
+
+check_first_run() {
+    local flag_file="$HOME/.config/archmallow/welcome_done"
+    if [ -f "$flag_file" ]; then
+        return 1
+    fi
+    return 0
+}
+
+mark_done() {
+    mkdir -p "$HOME/.config/archmallow"
+    touch "$HOME/.config/archmallow/welcome_done"
+}
+
+run_gui() {
+    # TODO: Launch Qt/QML or PyQt6 GUI
+    # For now, show CLI menu
+    echo "GUI not yet implemented. Showing CLI menu..."
+    sleep 1
+    show_cli_menu
+}
+
+show_cli_menu() {
+    while true; do
+        clear
+        show_banner
+        echo "Please select an option:"
+        echo
+        echo "  1) Install GPU Drivers"
+        echo "  2) Install Flatpak Applications"
+        echo "  3) Choose Panel Layout"
+        echo "  4) Configure Theme (Light/Dark/Accent)"
+        echo "  5) Open Documentation"
+        echo "  6) Finish Setup"
+        echo
+        read -rp "Enter choice [1-6]: " choice
+        
+        case $choice in
+            1)
+                echo "Running GPU setup..."
+                sudo /usr/local/bin/archmallow-setup-gpu
+                read -rp "Press Enter to continue..."
+                ;;
+            2)
+                echo "Opening Flatpak installer..."
+                flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+                echo "Flatpak/Flathub enabled. Use 'flatpak install flathub <app>' or Discover."
+                read -rp "Press Enter to continue..."
+                ;;
+            3)
+                echo "Panel layouts: Archmallow (default), Windows-like, macOS-like, Classic"
+                echo "This feature requires Plasma 6 panel layout templates (TODO)"
+                read -rp "Press Enter to continue..."
+                ;;
+            4)
+                echo "Theme configuration: Dark (default), Light, Accent colors"
+                echo "Use System Settings > Appearance > Global Theme > Archmallow"
+                read -rp "Press Enter to continue..."
+                ;;
+            5)
+                xdg-open "https://github.com/archmallow/archmallow/wiki" 2>/dev/null || \
+                echo "Open https://github.com/archmallow/archmallow/wiki in your browser"
+                read -rp "Press Enter to continue..."
+                ;;
+            6)
+                mark_done
+                echo "Setup complete! Enjoy Archmallow!"
+                exit 0
+                ;;
+            *)
+                echo "Invalid choice"
+                sleep 1
+                ;;
+        esac
+    done
+}
+
+main() {
+    if check_first_run; then
+        run_gui
+    else
+        echo "Archmallow Welcome already completed."
+        echo "Run with --force to run again."
+    fi
+}
+
+case "${1:-}" in
+    --force|-f)
+        mark_done
+        run_gui
+        ;;
+    --help|-h)
+        echo "Archmallow Welcome - First run setup"
+        echo "Usage: archmallow-welcome [--force] [--help]"
+        ;;
+    *)
+        main
+        ;;
+esac

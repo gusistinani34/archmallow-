@@ -1,0 +1,107 @@
+---
+# Archmallow Calamares Branding
+
+componentName: "archmallow"
+version: "1.0"
+
+# Window
+windowTitle: "Archmallow Installer"
+windowIcon: "branding/logo.png"
+windowSize:
+    width: 1024
+    height: 768
+
+# Colors (Archmallow palette)
+colors:
+    background: "#0d0d0d"
+    foreground: "#ffffff"
+    accent: "#1793D1"
+    accentHover: "#1a7fb8"
+    accentPressed: "#146aa3"
+    pinkAccent: "#F4C2D7"
+    pinkAccentHover: "#e8a0bf"
+    success: "#4ec9b0"
+    warning: "#f4c2d7"
+    error: "#ff6b6b"
+    sidebarBackground: "#1a1a1a"
+    sidebarForeground: "#ffffff"
+    sidebarHover: "#1793D1"
+
+# Fonts
+fonts:
+    family: "Noto Sans"
+    size: 12
+    headingSize: 24
+    titleSize: 32
+
+# Images
+images:
+    logo: "branding/logo.png"
+    background: "branding/background.png"
+    sidebar: "branding/sidebar.png"
+    welcome: "branding/welcome.png"
+    banner: "branding/banner.png"
+    watermark: "branding/watermark.png"
+
+# Sidebar
+sidebar:
+    width: 300
+    showLogo: true
+    showVersion: true
+    versionText: "rolling"
+    links:
+        - text: "Documentation"
+          url: "https://github.com/archmallow/archmallow/wiki"
+        - text: "Report Issue"
+          url: "https://github.com/archmallow/archmallow/issues"
+        - text: "Source Code"
+          url: "https://github.com/archmallow/archmallow"
+
+# Buttons
+buttons:
+    next:
+        text: "Next"
+        icon: "go-next"
+    back:
+        text: "Back"
+        icon: "go-previous"
+    cancel:
+        text: "Cancel"
+        icon: "dialog-close"
+    install:
+        text: "Install"
+        icon: "system-software-install"
+    reboot:
+        text: "Reboot Now"
+        icon: "system-reboot"
+    done:
+        text: "Done"
+        icon: "dialog-ok"
+
+# Progress
+progress:
+    showDetails: true
+    showPercentage: true
+    showSpeed: true
+    showTimeRemaining: true
+
+# Messages
+messages:
+    welcomeTitle: "Welcome to Archmallow"
+    welcomeText: |
+        Welcome to the Archmallow installer.
+        
+        Archmallow is a premium, stable, and fully customizable
+        Arch Linux-based distribution featuring KDE Plasma 6.
+        
+        This installer will guide you through the installation process.
+    installTitle: "Installing Archmallow"
+    installText: "Please wait while Archmallow is installed on your system."
+    finishedTitle: "Installation Complete"
+    finishedText: |
+        Archmallow has been successfully installed!
+        
+        You can now reboot into your new system.
+        Enjoy your new Archmallow experience!
+    errorTitle: "Installation Error"
+    errorText: "An error occurred during installation. Please check the logs for details."

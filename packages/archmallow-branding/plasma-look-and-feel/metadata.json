@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Name": "Archmallow",
+        "Description": "Archmallow Plasma Look and Feel - Dark theme with pink accent",
+        "Authors": [
+            {
+                "Name": "Archmallow Team",
+                "Email": "team@archmallow.org"
+            }
+        ],
+        "Version": "1.0",
+        "Website": "https://github.com/archmallow/archmallow",
+        "License": "GPL-3.0-or-later",
+        "Category": "LookAndFeel",
+        "Keywords": ["dark", "plasma", "archmallow", "pink", "kde"],
+        "EnabledByDefault": true
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-LookAndFeel": true
+}

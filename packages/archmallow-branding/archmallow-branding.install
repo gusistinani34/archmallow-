@@ -1,0 +1,50 @@
+post_install() {
+    # Update GRUB config to use Archmallow theme
+    if [ -f /etc/default/grub ]; then
+        sed -i 's/^GRUB_THEME=.*/GRUB_THEME="\/usr\/share\/grub\/themes\/archmallow\/theme.txt"/' /etc/default/grub
+    fi
+    
+    # Update Plymouth config
+    if [ -f /etc/plymouth/plymouthd.conf ]; then
+        sed -i 's/^Theme=.*/Theme=archmallow/' /etc/plymouth/plymouthd.conf
+    else
+        mkdir -p /etc/plymouth
+        echo "[Daemon]" > /etc/plymouth/plymouthd.conf
+        echo "Theme=archmallow" >> /etc/plymouth/plymouthd.conf
+        echo "ShowDelay=0" >> /etc/plymouth/plymouthd.conf
+    fi
+    
+    # Update mkinitcpio to include plymouth
+    if [ -f /etc/mkinitcpio.conf ]; then
+        if ! grep -q "plymouth" /etc/mkinitcpio.conf; then
+            sed -i 's/^HOOKS=(\(.*\))/HOOKS=(\1 plymouth)/' /etc/mkinitcpio.conf
+        fi
+    fi
+    
+    # Regenerate initramfs
+    mkinitcpio -P 2>/dev/null || true
+    
+    # Update GRUB
+    grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null || true
+}
+
+post_upgrade() {
+    post_install
+}
+
+pre_remove() {
+    # Restore GRUB theme
+    if [ -f /etc/default/grub ]; then
+        sed -i 's/^GRUB_THEME=.*/GRUB_THEME=""/' /etc/default/grub
+    fi
+    
+    # Restore Plymouth
+    if [ -f /etc/plymouth/plymouthd.conf ]; then
+        sed -i 's/^Theme=.*/Theme=bgrt/' /etc/plymouth/plymouthd.conf
+    fi
+    
+    # Remove plymouth from mkinitcpio
+    if [ -f /etc/mkinitcpio.conf ]; then
+        sed -i 's/ plymouth//' /etc/mkinitcpio.conf
+    fi
+}

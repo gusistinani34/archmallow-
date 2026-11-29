@@ -1,0 +1,190 @@
+# Archmallow fastfetch config
+
+[General]
+logo_width = 40
+logo_height = 20
+logo_type = "ascii"
+logo_padding = 2
+logo_margin = 1
+logo_color = ["1793D1", "F4C2D7", "1793D1", "F4C2D7"]
+logo_source = """
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+"""
+
+[Display]
+separator = "  →  "
+color = ["1793D1", "F4C2D7", "1793D1", "F4C2D7"]
+structure = [
+    "logo",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "resolution",
+    "de",
+    "wm",
+    "wmtheme",
+    "theme",
+    "icons",
+    "font",
+    "cursor",
+    "terminal",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "swap",
+    "localip",
+    "publicip",
+    "battery",
+    "locale",
+    "colors"
+]
+
+[Module:os]
+format = "OS: {name} {version}"
+key = "OS"
+color = "1793D1"
+
+[Module:host]
+format = "Host: {model}"
+key = "Host"
+color = "1793D1"
+
+[Module:kernel]
+format = "Kernel: {version}"
+key = "Kernel"
+color = "1793D1"
+
+[Module:uptime]
+format = "Uptime: {uptime}"
+key = "Uptime"
+color = "1793D1"
+
+[Module:packages]
+format = "Packages: {count} ({managers})"
+key = "Packages"
+color = "1793D1"
+
+[Module:shell]
+format = "Shell: {name} {version}"
+key = "Shell"
+color = "1793D1"
+
+[Module:resolution]
+format = "Resolution: {width}x{height}@{rate}Hz"
+key = "Resolution"
+color = "1793D1"
+
+[Module:de]
+format = "DE: {name} {version}"
+key = "DE"
+color = "1793D1"
+
+[Module:wm]
+format = "WM: {name} {version}"
+key = "WM"
+color = "1793D1"
+
+[Module:wmtheme]
+format = "WM Theme: {name}"
+key = "WM Theme"
+color = "1793D1"
+
+[Module:theme]
+format = "Theme: {name} [{type}]"
+key = "Theme"
+color = "1793D1"
+
+[Module:icons]
+format = "Icons: {name}"
+key = "Icons"
+color = "1793D1"
+
+[Module:font]
+format = "Font: {name} {size}"
+key = "Font"
+color = "1793D1"
+
+[Module:cursor]
+format = "Cursor: {name}"
+key = "Cursor"
+color = "1793D1"
+
+[Module:terminal]
+format = "Terminal: {name} {version}"
+key = "Terminal"
+color = "1793D1"
+
+[Module:cpu]
+format = "CPU: {name} ({cores}) @ {frequency}GHz"
+key = "CPU"
+color = "1793D1"
+
+[Module:gpu]
+format = "GPU: {name} ({driver})"
+key = "GPU"
+color = "1793D1"
+
+[Module:memory]
+format = "Memory: {used} / {total} ({percentage}%)"
+key = "Memory"
+color = "1793D1"
+
+[Module:disk]
+format = "Disk: {used} / {total} ({percentage}%)"
+key = "Disk"
+color = "1793D1"
+
+[Module:swap]
+format = "Swap: {used} / {total} ({percentage}%)"
+key = "Swap"
+color = "1793D1"
+
+[Module:localip]
+format = "Local IP: {ip}"
+key = "Local IP"
+color = "1793D1"
+
+[Module:publicip]
+format = "Public IP: {ip}"
+key = "Public IP"
+color = "1793D1"
+
+[Module:battery]
+format = "Battery: {capacity}% ({status})"
+key = "Battery"
+color = "1793D1"
+
+[Module:locale]
+format = "Locale: {locale}"
+key = "Locale"
+color = "1793D1"
+
+[Module:colors]
+format = "Colors: {colors}"
+key = "Colors"
+color = "1793D1"

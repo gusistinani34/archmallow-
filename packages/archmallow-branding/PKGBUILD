@@ -1,0 +1,85 @@
+# Maintainer: Archmallow Team <team@archmallow.org>
+pkgname=archmallow-branding
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Archmallow branding: wallpapers, logo, SDDM theme, Plymouth theme, GRUB theme, Plasma look-and-feel, os-release, fastfetch config"
+arch=('any')
+url="https://github.com/archmallow/archmallow"
+license=('GPL-3.0-or-later')
+depends=('sddm' 'plymouth' 'grub' 'plasma-workspace' 'fastfetch')
+makedepends=('imagemagick')
+optdepends=('calamares: installer')
+install=archmallow-branding.install
+source=(
+    "archmallow-logo.png::file:///src/assets/archmallowlogo.png"
+    "wallpapers.tar.gz"
+    "sddm-theme.tar.gz"
+    "plymouth-theme.tar.gz"
+    "grub-theme.tar.gz"
+    "plasma-look-and-feel.tar.gz"
+    "os-release"
+    "fastfetch-config.jsonc"
+    "neofetch-wrapper.sh"
+)
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+prepare() {
+    cd "$srcdir"
+    
+    # Generate wallpapers from logo
+    mkdir -p wallpapers/contents/images
+    ./gen-wallpapers.sh 2>/dev/null || true
+    
+    # Create tarballs for packaging
+    tar -czf wallpapers.tar.gz -C wallpapers .
+    tar -czf sddm-theme.tar.gz -C sddm-theme .
+    tar -czf plymouth-theme.tar.gz -C plymouth-theme .
+    tar -czf grub-theme.tar.gz -C grub-theme .
+    tar -czf plasma-look-and-feel.tar.gz -C plasma-look-and-feel .
+}
+
+package() {
+    cd "$srcdir"
+    
+    # Install wallpapers
+    mkdir -p "$pkgdir/usr/share/wallpapers/Archmallow/contents/images"
+    tar -xzf wallpapers.tar.gz -C "$pkgdir/usr/share/wallpapers/Archmallow/"
+    
+    # Install SDDM theme
+    mkdir -p "$pkgdir/usr/share/sddm/themes/archmallow"
+    tar -xzf sddm-theme.tar.gz -C "$pkgdir/usr/share/sddm/themes/archmallow/"
+    
+    # Install Plymouth theme
+    mkdir -p "$pkgdir/usr/share/plymouth/themes/archmallow"
+    tar -xzf plymouth-theme.tar.gz -C "$pkgdir/usr/share/plymouth/themes/archmallow/"
+    
+    # Install GRUB theme
+    mkdir -p "$pkgdir/usr/share/grub/themes/archmallow"
+    tar -xzf grub-theme.tar.gz -C "$pkgdir/usr/share/grub/themes/archmallow/"
+    
+    # Install Plasma look-and-feel
+    mkdir -p "$pkgdir/usr/share/plasma/look-and-feel/Archmallow"
+    tar -xzf plasma-look-and-feel.tar.gz -C "$pkgdir/usr/share/plasma/look-and-feel/Archmallow/"
+    
+    # Install os-release
+    mkdir -p "$pkgdir/etc"
+    install -Dm644 os-release "$pkgdir/etc/os-release"
+    
+    # Install fastfetch config
+    mkdir -p "$pkgdir/etc/fastfetch"
+    install -Dm644 fastfetch-config.jsonc "$pkgdir/etc/fastfetch/config.jsonc"
+    
+    # Install neofetch wrapper
+    mkdir -p "$pkgdir/usr/bin"
+    install -Dm755 neofetch-wrapper.sh "$pkgdir/usr/bin/neofetch"
+    
+    # Set Archmallow as default wallpaper
+    mkdir -p "$pkgdir/usr/share/plasma/look-and-feel/Archmallow/contents/defaults"
+    cat > "$pkgdir/usr/share/plasma/look-and-feel/Archmallow/contents/defaults/plasmarc" << 'EOF'
+[Plasma]
+Theme=Archmallow
+Wallpaper=Archmallow
+EOF
+}
+
+# vim:set ts=2 sw=2 et:
