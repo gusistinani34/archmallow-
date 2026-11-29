@@ -30,6 +30,10 @@ PACKAGES_FILE="$PROFILE_DIR/packages.x86_64"
 } | sort -u > "$PACKAGES_FILE.new"
 mv "$PACKAGES_FILE.new" "$PACKAGES_FILE"
 
+# DEBUG: show original profiledef.sh from releng
+echo "=== ORIGINAL profiledef.sh (from releng) ==="
+cat "$PROFILE_DIR/profiledef.sh"
+
 # 2. Copy overlay airootfs
 echo "=== Copying overlay airootfs ==="
 OVERLAY_SRC="$REPO_ROOT/iso/overlay/kde/airootfs"
