@@ -121,20 +121,21 @@ jobs:
           ISO_FILE=$(find /work -type f -name "*.iso" 2>/dev/null | head -1)
           if [ -z "$ISO_FILE" ]; then
             echo "ERROR: No ISO found anywhere in /work"
-            ls -la /work/
-            ls -la /work/out/ 2>/dev/null || echo "no /work/out"
+            ls -laR /work/ 2>/dev/null | head -50
             exit 1
           fi
           echo "Found ISO: $ISO_FILE"
           ls -la "$ISO_FILE"
-          sha256sum "$ISO_FILE" | tee /work/out/sha256sums.txt
+          # Copy to known location for artifact upload
+          cp "$ISO_FILE" /work/out/archmallow-kde.iso
+          sha256sum /work/out/archmallow-kde.iso | tee /work/out/sha256sums.txt
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: archmallow-kde-iso
           path: |
-            **/*.iso
+            /work/out/archmallow-kde.iso
             /work/out/sha256sums.txt
           retention-days: 30
 

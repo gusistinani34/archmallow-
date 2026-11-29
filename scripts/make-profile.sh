@@ -103,7 +103,7 @@ mkdir -p "$PROFILE_DIR/airootfs/etc/sddm.conf.d"
 cat > "$PROFILE_DIR/airootfs/etc/sddm.conf.d/autologin.conf" << 'EOF'
 [Autologin]
 User=archmallow
-Session=plasma.desktop
+Session=plasma
 EOF
 
 # 8. Ensure live user exists in passwd/shadow (archiso does this but we verify)
