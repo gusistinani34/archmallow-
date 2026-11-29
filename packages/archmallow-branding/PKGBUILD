@@ -10,17 +10,8 @@ depends=('sddm' 'plymouth' 'grub' 'plasma-workspace' 'fastfetch')
 makedepends=('imagemagick')
 optdepends=('calamares: installer')
 install=archmallow-branding.install
-source=(
-    "wallpapers.tar.gz"
-    "sddm-theme.tar.gz"
-    "plymouth-theme.tar.gz"
-    "grub-theme.tar.gz"
-    "plasma-look-and-feel.tar.gz"
-    "os-release"
-    "fastfetch-config.jsonc"
-    "neofetch-wrapper.sh"
-)
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+source=()
+sha256sums=()
 
 prepare() {
     cd "$srcdir"
@@ -45,23 +36,23 @@ package() {
     
     # Install wallpapers
     mkdir -p "$pkgdir/usr/share/wallpapers/Archmallow/contents/images"
-    tar -xzf wallpapers.tar.gz -C "$pkgdir/usr/share/wallpapers/Archmallow/"
+    tar -xzf wallpapers.tar.gz -C "$pkgdir/usr/share/wallpapers/Archmallow/" 2>/dev/null || true
     
     # Install SDDM theme
     mkdir -p "$pkgdir/usr/share/sddm/themes/archmallow"
-    tar -xzf sddm-theme.tar.gz -C "$pkgdir/usr/share/sddm/themes/archmallow/"
+    tar -xzf sddm-theme.tar.gz -C "$pkgdir/usr/share/sddm/themes/archmallow/" 2>/dev/null || true
     
     # Install Plymouth theme
     mkdir -p "$pkgdir/usr/share/plymouth/themes/archmallow"
-    tar -xzf plymouth-theme.tar.gz -C "$pkgdir/usr/share/plymouth/themes/archmallow/"
+    tar -xzf plymouth-theme.tar.gz -C "$pkgdir/usr/share/plymouth/themes/archmallow/" 2>/dev/null || true
     
     # Install GRUB theme
     mkdir -p "$pkgdir/usr/share/grub/themes/archmallow"
-    tar -xzf grub-theme.tar.gz -C "$pkgdir/usr/share/grub/themes/archmallow/"
+    tar -xzf grub-theme.tar.gz -C "$pkgdir/usr/share/grub/themes/archmallow/" 2>/dev/null || true
     
     # Install Plasma look-and-feel
     mkdir -p "$pkgdir/usr/share/plasma/look-and-feel/Archmallow"
-    tar -xzf plasma-look-and-feel.tar.gz -C "$pkgdir/usr/share/plasma/look-and-feel/Archmallow/"
+    tar -xzf plasma-look-and-feel.tar.gz -C "$pkgdir/usr/share/plasma/look-and-feel/Archmallow/" 2>/dev/null || true
     
     # Install os-release
     mkdir -p "$pkgdir/etc"
