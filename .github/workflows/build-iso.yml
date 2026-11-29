@@ -108,12 +108,21 @@ jobs:
       - name: Build and verify ISO
         run: |
           cd "$BUILD_DIR/build/kde-profile"
-          echo "=== Running mkarchiso with verbose output ==="
+          echo "=== Profile dizini ==="
+          pwd
+          ls -la
+          echo "=== profiledef.sh ==="
+          cat profiledef.sh
+          echo "=== packages.x86_64 (ilk 20) ==="
+          head -20 packages.x86_64
+          echo "=== airootfs/etc/passwd ==="
+          cat airootfs/etc/passwd 2>/dev/null || echo "yok"
+          echo "=== Running mkarchiso ==="
           sudo mkdir -p /tmp/iso-out
           sudo mkarchiso -v -w /work/build-work -o /tmp/iso-out . 2>&1 | tee /tmp/mkarchiso.log
           MKARCHISO_EXIT=${PIPESTATUS[0]}
           echo "=== mkarchiso exit code: $MKARCHISO_EXIT ==="
-          echo "=== Full mkarchiso log ==="
+          echo "=== FULL mkarchiso log ==="
           cat /tmp/mkarchiso.log
           if [ $MKARCHISO_EXIT -ne 0 ]; then
             echo "=== mkarchiso FAILED ==="
@@ -130,7 +139,6 @@ jobs:
           fi
           echo "Found ISO: $ISO_FILE"
           ls -la "$ISO_FILE"
-          # Copy to workspace for artifact upload
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp "$ISO_FILE" "$GITHUB_WORKSPACE/out/archmallow-kde.iso"
           sha256sum "$GITHUB_WORKSPACE/out/archmallow-kde.iso" | tee "$GITHUB_WORKSPACE/out/sha256sums.txt"
