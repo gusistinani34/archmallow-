@@ -1,4 +1,4 @@
-# Archmallow base packages - MINIMAL guaranteed packages
+# Archmallow base packages - ABSOLUTE MINIMUM
 linux
 linux-lts
 linux-headers
