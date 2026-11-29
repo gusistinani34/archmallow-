@@ -108,7 +108,11 @@ jobs:
       - name: Build ISO with mkarchiso
         run: |
           cd "$BUILD_DIR/build/kde-profile"
-          sudo mkarchiso -v -w /work/build-work -o /work/out .
+          echo "=== Running mkarchiso with verbose output ==="
+          sudo mkarchiso -v -w /work/build-work -o /work/out . 2>&1 | tee /tmp/mkarchiso.log
+          echo "=== mkarchiso exit code: ${PIPESTATUS[0]} ==="
+          echo "=== Last 50 lines of log ==="
+          tail -50 /tmp/mkarchiso.log
 
       - name: Verify ISO
         run: |
