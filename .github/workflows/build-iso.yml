@@ -10,8 +10,8 @@ on:
 env:
   ISO_NAME: archmallow-kde
   BUILD_DIR: /work/archmallow
-  OUT_DIR: /work/out
-  PACMAN_CACHE_DIR: /work/pacman-cache
+  OUT_DIR: /github/workspace/out
+  PACMAN_CACHE_DIR: /github/workspace/pacman-cache
 
 jobs:
   build-iso:
@@ -42,7 +42,7 @@ jobs:
       - name: Cache pacman packages
         uses: actions/cache@v4
         with:
-          path: /work/pacman-cache
+          path: ${{ env.PACMAN_CACHE_DIR }}
           key: pacman-${{ runner.os }}-${{ hashFiles('iso/packages/*.txt') }}
           restore-keys: |
             pacman-${{ runner.os }}-
