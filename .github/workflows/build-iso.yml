@@ -108,16 +108,7 @@ jobs:
       - name: Build and verify ISO
         run: |
           cd "$BUILD_DIR/build/kde-profile"
-          echo "=== Profile dizini ==="
-          pwd
-          ls -la
-          echo "=== profiledef.sh ==="
-          cat profiledef.sh
-          echo "=== packages.x86_64 (ilk 20) ==="
-          head -20 packages.x86_64
-          echo "=== airootfs/etc/passwd ==="
-          cat airootfs/etc/passwd 2>/dev/null || echo "yok"
-          echo "=== Running mkarchiso ==="
+          echo "=== Running mkarchiso with verbose output ==="
           sudo mkdir -p /tmp/iso-out
           sudo mkarchiso -v -w /work/build-work -o /tmp/iso-out . 2>&1 | tee /tmp/mkarchiso.log
           MKARCHISO_EXIT=${PIPESTATUS[0]}

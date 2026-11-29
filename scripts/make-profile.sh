@@ -30,29 +30,16 @@ PACKAGES_FILE="$PROFILE_DIR/packages.x86_64"
 } | sort -u > "$PACKAGES_FILE.new"
 mv "$PACKAGES_FILE.new" "$PACKAGES_FILE"
 
-# DEBUG: show original profiledef.sh from releng
-echo "=== ORIGINAL profiledef.sh (from releng) ==="
-cat "$PROFILE_DIR/profiledef.sh"
-
-# 2. Copy overlay airootfs
-echo "=== Copying overlay airootfs ==="
-OVERLAY_SRC="$REPO_ROOT/iso/overlay/kde/airootfs"
-if [ -d "$OVERLAY_SRC" ]; then
-    cp -r "$OVERLAY_SRC"/* "$PROFILE_DIR/airootfs/"
-fi
-
-# 3. Patch profiledef.sh
-echo "=== Patching profiledef.sh ==="
-PROFILEDEF="$PROFILE_DIR/profiledef.sh"
-PATCH_SCRIPT="$REPO_ROOT/iso/overlay/kde/profiledef.patch.sh"
-if [ -f "$PATCH_SCRIPT" ]; then
-    echo "=== profiledef.sh BEFORE patch ==="
-    cat "$PROFILEDEF"
-    bash "$PATCH_SCRIPT" "$PROFILEDEF"
-    echo "=== profiledef.sh AFTER patch ==="
-    cat "$PROFILEDEF"
+# 3. Replace profiledef.sh with our complete version
+echo "=== Installing profiledef.sh ==="
+PROFILEDEF_SRC="$REPO_ROOT/iso/overlay/kde/profiledef.sh"
+PROFILEDEF_DST="$PROFILE_DIR/profiledef.sh"
+if [ -f "$PROFILEDEF_SRC" ]; then
+    cp "$PROFILEDEF_SRC" "$PROFILEDEF_DST"
+    echo "=== profiledef.sh installed ==="
+    cat "$PROFILEDEF_DST"
 else
-    echo "ERROR: profiledef.patch.sh not found at $PATCH_SCRIPT"
+    echo "ERROR: profiledef.sh not found at $PROFILEDEF_SRC"
     exit 1
 fi
 
