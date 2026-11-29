@@ -111,9 +111,14 @@ jobs:
           echo "=== Running mkarchiso with verbose output ==="
           sudo mkdir -p /tmp/iso-out
           sudo mkarchiso -v -w /work/build-work -o /tmp/iso-out . 2>&1 | tee /tmp/mkarchiso.log
-          echo "=== mkarchiso exit code: ${PIPESTATUS[0]} ==="
-          echo "=== Last 50 lines of log ==="
-          tail -50 /tmp/mkarchiso.log
+          MKARCHISO_EXIT=${PIPESTATUS[0]}
+          echo "=== mkarchiso exit code: $MKARCHISO_EXIT ==="
+          echo "=== Full mkarchiso log ==="
+          cat /tmp/mkarchiso.log
+          if [ $MKARCHISO_EXIT -ne 0 ]; then
+            echo "=== mkarchiso FAILED ==="
+            exit 1
+          fi
           echo "=== Contents of /tmp/iso-out after build ==="
           ls -la /tmp/iso-out/
           echo "=== Finding ISO files ==="
