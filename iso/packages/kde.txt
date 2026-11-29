@@ -1,6 +1,12 @@
-# Archmallow KDE packages - Batch 1: Core Plasma
+# Archmallow KDE packages - STAGE 1
+# NOTE: Plasma 6.8 removed the X11 session. Do NOT add plasma-x11-session, and do NOT use Session=plasmax11 for SDDM autologin.
+# Use Session=plasma (Wayland). Keep a trailing newline at the end of this file.
+
+# --- Batch 1: Core Plasma ---
 plasma-meta
 sddm
+qt6-wayland
+xorg-xwayland
 konsole
 dolphin
 systemsettings
@@ -14,7 +20,7 @@ ttf-dejavu
 ttf-liberation
 firefox
 
-# Batch 2: KDE Applications
+# --- Batch 2: KDE Applications ---
 kate
 okular
 gwenview
@@ -24,6 +30,7 @@ kcalc
 partitionmanager
 kdeconnect
 bluedevil
-discover
+flatpak
 flatpak-kcm
+discover
 print-manager

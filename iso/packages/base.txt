@@ -1,113 +1,78 @@
-# Archmallow base packages - ABSOLUTE MINIMUM FOR BOOTABLE ISO
+# Archmallow base packages - STAGE 1 (minimal, must build and boot)
+# One package per line. Lines starting with # are comments. Keep a trailing newline at the end of this file.
+# RULE: add a package only after it passes `pacman -Si` in CI, and add new ones in SMALL batches.
+# The releng profile already provides: base, mkinitcpio, syslinux, archinstall, etc. Do not repeat them.
+
+# --- Kernel, firmware, microcode ---
 linux
 linux-firmware
+sof-firmware
+alsa-firmware
 intel-ucode
 amd-ucode
-base
-systemd
-systemd-sysvcompat
-networkmanager
-pipewire
-pipewire-audio
-pipewire-pulse
-wireplumber
+
+# --- Boot and filesystem tools (the installer needs them later) ---
 grub
 efibootmgr
-mkinitcpio
-archlinux-keyring
-pacman
-pacman-mirrorlist
-reflector
-
-# Batch 4: Base system packages (moved from kde.txt) - FLATPAK REMOVED
-btrfs-progs
-snapper
-grub-btrfs
+os-prober
 dosfstools
 exfatprogs
 ntfs-3g
+btrfs-progs
 cryptsetup
 lvm2
 parted
 gptfdisk
-iptables-nft
-nftables
-firewalld
-dnsmasq
-openresolv
-iw
+
+# --- Network ---
+networkmanager
 wpa_supplicant
-dialog
-fwupd
-virtualbox-guest-utils
-qemu-guest-agent
-open-vm-tools
-spice-vdagent
-man-db
-man-pages
-which
-less
+iw
+
+# --- Audio and Bluetooth ---
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+alsa-utils
+bluez
+bluez-utils
+
+# --- Basic tools ---
+sudo
 nano
 vim
 git
 wget
 curl
 rsync
-tar
-gzip
-bzip2
-xz
-zstd
-lz4
 unzip
-p7zip
-file
-findutils
-grep
-sed
-gawk
-bc
-coreutils
-util-linux
-procps-ng
-psmisc
+htop
+fastfetch
+man-db
+man-pages
+which
+less
 pciutils
-usbutls
-lsb-release
+usbutils
 dmidecode
-hwids
-cpupower
-tlp
-tlp-rdw
 lm_sensors
-efibootmgr
-efivar
-sbsigntools
-sbctl
-grub
-os-prober
-systemd-boot-pacman-hook
-mkinitcpio
-mkinitcpio-btrfs
-mkinitcpio-encrypt
-mkinitcpio-plymouth
-pacman
 pacman-contrib
-pacman-mirrorlist
-archlinux-keyring
-pkgfile
 reflector
-podman
-docker
-docker-compose
-containerd
-runc
-bluez
-bluez-utils
-alsa-utils
-sof-firmware
-intel-ucode
-amd-ucode
-linux-headers
-linux-lts
-linux-lts-headers
+archlinux-keyring
+
+# --- VM guest tools ---
+virtualbox-guest-utils
+qemu-guest-agent
+open-vm-tools
+spice-vdagent
+
+# ============================================================
+# DEFERRED: do NOT enable until Stage 1 boots. Add back one small batch at a time.
+# Batch A (stability/snapshots): linux-lts, linux-lts-headers, snapper, grub-btrfs, snap-pac, plymouth
+# Batch B (system extras): tlp, fwupd, nftables, firewalld, sbctl, sbsigntools, pkgfile
+# Batch C (developer, large): podman, docker, docker-compose, containerd, runc
+# Batch D (DKMS, only with matching headers): linux-headers, nvidia-open-dkms
+# INVALID names removed from the old file (do not re-add):
+#   usbutls (typo, correct name is usbutils), mkinitcpio-btrfs, mkinitcpio-encrypt, mkinitcpio-plymouth,
+#   systemd-boot-pacman-hook (AUR), hwids (use hwdata, already pulled in by pciutils)

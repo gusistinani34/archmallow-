@@ -127,15 +127,14 @@ jobs:
           fi
           echo "Found ISO: $ISO_FILE"
           ls -la "$ISO_FILE"
-          sha256sum "$ISO_FILE" > /work/out/sha256sums.txt
-          cat /work/out/sha256sums.txt
+          sha256sum "$ISO_FILE" | tee /work/out/sha256sums.txt
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: archmallow-kde-iso
           path: |
-            /work/out/*.iso
+            **/*.iso
             /work/out/sha256sums.txt
           retention-days: 30
 
